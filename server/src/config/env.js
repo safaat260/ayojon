@@ -20,6 +20,8 @@ export const env = {
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
     name: process.env.DB_NAME || 'ayojon',
+    ssl: process.env.DB_SSL === 'true',
+    sslCa: process.env.DB_SSL_CA || '',
   },
   // read lazily so the database scripts can run without a JWT secret
   get jwtSecret() {

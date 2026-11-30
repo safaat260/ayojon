@@ -5,6 +5,7 @@
 import { readFile } from 'node:fs/promises';
 import mysql from 'mysql2/promise';
 import { env } from '../src/config/env.js';
+import { connectionOptions } from '../src/db/options.js';
 import { seed } from './seed.js';
 
 const TABLES = ['event_volunteers', 'registration_sessions', 'registrations', 'sessions', 'rooms', 'events', 'users'];
@@ -15,12 +16,11 @@ if (reset && env.nodeEnv === 'production') {
   process.exit(1);
 }
 
-const { host, port, user, password, name } = env.db;
 let connection;
 try {
-  connection = await mysql.createConnection({ host, port, user, password, charset: 'utf8mb4', multipleStatements: true });
+  connection = await mysql.createConnection({ ...connectionOptions(), multipleStatements: true });
   await connection.query("SET time_zone = '+06:00'");
-  const database = mysql.escapeId(name);
+  const database = mysql.escapeId(env.db.name);
   await connection.query(`CREATE DATABASE IF NOT EXISTS ${database} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
   await connection.query(`USE ${database}`);
 

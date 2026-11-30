@@ -1,14 +1,11 @@
 import mysql from 'mysql2/promise';
 import { env } from '../config/env.js';
+import { connectionOptions } from './options.js';
 
 // Dates come back as plain strings in Bangladesh time (+06:00), so no silent timezone shifts.
 export const pool = mysql.createPool({
-  host: env.db.host,
-  port: env.db.port,
-  user: env.db.user,
-  password: env.db.password,
+  ...connectionOptions(),
   database: env.db.name,
-  charset: 'utf8mb4',
   timezone: '+06:00',
   dateStrings: true,
   connectionLimit: 10,
