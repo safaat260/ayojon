@@ -16,7 +16,7 @@ Ayojon ("arrangement") is a web platform for planning conferences and handling r
 - Attendee list and schedule export (CSV)
 - An event help chatbot (English and Bangla) that answers from the saved event information
 
-**Working now:** sign up, log in, organizer dashboard, events, rooms, sessions, email updates, public event pages, registration, QR tickets and the chatbot. The volunteer pages, attendee list and export are in development.
+**Status:** all pages and the API are built and tested. Next: deployment, user manual and final report.
 
 ## Tech Stack
 
@@ -106,5 +106,6 @@ ayojon/
 - [Pages and routes](docs/pages-and-routes.md)
 - [Database schema](docs/database-schema.md)
 - [API endpoints](docs/api-endpoints.md)
+- [Postman collection](docs/postman/ayojon.postman_collection.json): import it in Postman and run it on fresh demo data
 - [Git workflow](docs/git-workflow.md)
 - [Backlog](docs/backlog.md)

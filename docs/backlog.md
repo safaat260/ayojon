@@ -2,7 +2,7 @@
 
 Each row becomes one GitHub issue. Owner: **A** = Accounts and Event Setup, **B** = Attendee and Chatbot, **C** = Check-in, Volunteers and Reports.
 
-## Setup (30 Nov) – tasks 1 to 7 are done
+## Setup (30 Nov) – done
 
 | # | Task | Owner | Labels |
 |---|---|---|---|
@@ -17,7 +17,7 @@ Each row becomes one GitHub issue. Owner: **A** = Accounts and Event Setup, **B*
 | 9 | Home page UI with mock data | B | frontend |
 | 10 | Volunteer dashboard UI with mock data | C | frontend |
 
-## Core Features (1 – 6 Dec) – tasks 11 to 22 are done
+## Core Features (1 – 6 Dec) – done
 
 | # | Task | Owner | Labels |
 |---|---|---|---|
@@ -39,7 +39,7 @@ Each row becomes one GitHub issue. Owner: **A** = Accounts and Event Setup, **B*
 | 26 | Attendee list API with filters | C | backend, reports |
 | 27 | Attendee List page | C | frontend, reports |
 
-## Check-in, Email and Chatbot (7 – 10 Dec) – tasks 28 to 34 are done
+## Check-in, Email and Chatbot (7 – 10 Dec) – done
 
 | # | Task | Owner | Labels |
 |---|---|---|---|
@@ -55,11 +55,11 @@ Each row becomes one GitHub issue. Owner: **A** = Accounts and Event Setup, **B*
 | 37 | Manual check-in: search API and page | C | checkin |
 | 38 | CSV export of attendees and schedule (UTF-8 with BOM) | C | backend, reports |
 
-## Testing and Deploy (11 – 13 Dec) – task 43 is done
+## Testing and Deploy (11 – 13 Dec) – tasks 41, 42 and 43 are done
 
 | # | Task | Owner | Labels |
 |---|---|---|---|
-| 39 | Postman collection and tests for own endpoints | All | test |
+| 39 | Postman collection (ready in `docs/postman`): every member runs and checks the own folder | All | test |
 | 40 | Mobile and responsive pass on own pages | All | frontend |
 | 41 | Security pass: input validation, helmet, CORS, rate limit on login | A | backend |
 | 42 | Chatbot test list: 10 English and 10 Bangla questions, plus a test with the key missing | B | chat, test |

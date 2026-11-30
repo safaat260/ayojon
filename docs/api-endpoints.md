@@ -87,6 +87,7 @@
 | Code | HTTP | Meaning |
 |---|---|---|
 | `VALIDATION_ERROR` | 400 | Bad or missing fields |
+| `BAD_REQUEST` | 400 / 413 / 415 | The request cannot be read, or it is too large |
 | `INVALID_TIME` | 400 | The session ends before it starts, or falls outside the event dates |
 | `UNAUTHORIZED` | 401 | No token, or an invalid token |
 | `INVALID_LOGIN` | 401 | Wrong email or password |
