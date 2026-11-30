@@ -13,6 +13,7 @@ function required(name, minLength = 1) {
 export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT) || 5000,
+  trustProxy: Number(process.env.TRUST_PROXY) || 0,
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
   db: {
     host: process.env.DB_HOST || 'localhost',
