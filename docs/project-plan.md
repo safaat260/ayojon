@@ -115,7 +115,7 @@ A task is done when:
 
 ## 8. Testing Plan
 
-- Each member keeps a Postman collection for their own endpoints, inside the shared workspace.
+- The Postman collection is in `docs/postman`. Each member keeps the folder of their own endpoints up to date.
 - Must-test scenarios before the final week:
   1. Two attendees try to take the last seat at the same time, and only one succeeds.
   2. An attendee picks two overlapping sessions and is blocked.

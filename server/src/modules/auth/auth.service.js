@@ -30,7 +30,8 @@ export async function registerUser({ name, email, phone, password, role }) {
     return { token: signToken(user), user };
   } catch (error) {
     if (error.code === 'ER_DUP_ENTRY') {
-      if (error.sqlMessage.includes('phone')) {
+      // the message ends with the name of the key: ... for key 'users.phone'
+      if (/key '[^']*phone'$/.test(error.sqlMessage)) {
         throw new ApiError(409, 'PHONE_TAKEN', 'This phone number is already used.');
       }
       throw new ApiError(409, 'EMAIL_TAKEN', 'This email is already used.');

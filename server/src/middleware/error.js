@@ -15,6 +15,10 @@ export function errorHandler(err, req, res, next) {
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'The request body is not valid JSON.' } });
   }
+  // other mistakes in the request itself, for example a body that is too large
+  if (err.status >= 400 && err.status < 500) {
+    return res.status(err.status).json({ error: { code: 'BAD_REQUEST', message: 'The request could not be read.' } });
+  }
   console.error(err);
   res.status(500).json({ error: { code: 'SERVER_ERROR', message: 'Something went wrong. Please try again.' } });
 }
