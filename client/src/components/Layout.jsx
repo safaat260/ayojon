@@ -1,9 +1,20 @@
-import { NavLink, Outlet, useOutletContext, useParams } from 'react-router-dom';
+import { useEffect } from 'react';
+import { NavLink, Outlet, useLocation, useNavigationType, useOutletContext, useParams } from 'react-router-dom';
 import { useFetch } from '../hooks/useFetch.js';
 import Navbar from './Navbar.jsx';
 import { Loading, LoadError, StatusBadge } from './ui.jsx';
 
+/** A new page starts at the top. Going back keeps the place. */
+function useScrollToTop() {
+  const { pathname } = useLocation();
+  const type = useNavigationType();
+  useEffect(() => {
+    if (type !== 'POP') window.scrollTo(0, 0);
+  }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 export function AppLayout() {
+  useScrollToTop();
   return (
     <>
       <Navbar />
