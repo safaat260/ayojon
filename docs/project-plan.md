@@ -71,7 +71,7 @@ These rules must be enforced on the **server**, not only in the UI.
 
 | Rule | Where | Error code |
 |---|---|---|
-| A session cannot go over its seat limit | Registration (transaction + row lock) | `SESSION_FULL` |
+| A session cannot go over its seat limit | Registration (transaction + lock on the event row) | `SESSION_FULL` |
 | An attendee cannot pick two overlapping sessions | Registration | `TIME_CLASH` |
 | One registration per account per event | `UNIQUE(event_id, user_id)` | `ALREADY_REGISTERED` |
 | Email and phone are unique per account | `users` table unique keys | `EMAIL_TAKEN`, `PHONE_TAKEN` |

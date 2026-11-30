@@ -17,7 +17,7 @@ Each row becomes one GitHub issue. Owner: **A** = Accounts and Event Setup, **B*
 | 9 | Home page UI with mock data | B | frontend |
 | 10 | Volunteer dashboard UI with mock data | C | frontend |
 
-## Core Features (1 – 6 Dec) – tasks 11 to 17 are done
+## Core Features (1 – 6 Dec) – tasks 11 to 22 are done
 
 | # | Task | Owner | Labels |
 |---|---|---|---|
@@ -39,7 +39,7 @@ Each row becomes one GitHub issue. Owner: **A** = Accounts and Event Setup, **B*
 | 26 | Attendee list API with filters | C | backend, reports |
 | 27 | Attendee List page | C | frontend, reports |
 
-## Check-in, Email and Chatbot (7 – 10 Dec) – tasks 28, 29 and 31 are done
+## Check-in, Email and Chatbot (7 – 10 Dec) – tasks 28 to 34 are done
 
 | # | Task | Owner | Labels |
 |---|---|---|---|
@@ -55,7 +55,7 @@ Each row becomes one GitHub issue. Owner: **A** = Accounts and Event Setup, **B*
 | 37 | Manual check-in: search API and page | C | checkin |
 | 38 | CSV export of attendees and schedule (UTF-8 with BOM) | C | backend, reports |
 
-## Testing and Deploy (11 – 13 Dec)
+## Testing and Deploy (11 – 13 Dec) – task 43 is done
 
 | # | Task | Owner | Labels |
 |---|---|---|---|

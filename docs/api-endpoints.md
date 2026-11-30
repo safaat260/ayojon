@@ -44,17 +44,17 @@
 
 | Method | Path | Role | Description |
 |---|---|---|---|
-| POST | `/events/:id/register` | Attendee | `{ sessionIds: [] }`. Checks `ALREADY_REGISTERED`, `SESSION_FULL` and `TIME_CLASH` |
-| GET | `/me/registrations` | Attendee | My registrations |
-| GET | `/registrations/:id` | Attendee (owner) | Ticket details, including `qr_token` |
+| POST | `/events/:id/register` | Attendee | `{ sessionIds: [] }`, at least one. Checks `REGISTRATION_CLOSED`, `ALREADY_REGISTERED`, `TIME_CLASH`, `SESSION_STARTED` and `SESSION_FULL`. Returns the ticket and `emailed`. **Sends a confirmation email** |
+| GET | `/me/registrations` | Attendee | My registrations, with the chosen `session_ids` |
+| GET | `/registrations/:id` | Attendee (owner) | Ticket details with the sessions and `qr_token` (empty when cancelled) |
 | PUT | `/registrations/:id/sessions` | Attendee (owner) | Change the selected sessions (same checks as register) |
-| DELETE | `/registrations/:id` | Attendee (owner) | Cancel a registration (sets status to `cancelled`) |
+| DELETE | `/registrations/:id` | Attendee (owner) | Cancel a registration (sets status to `cancelled`). Not after check-in or after the event. Registering again gives a new `qr_token` |
 
 ## Chatbot (Member B)
 
 | Method | Path | Role | Description |
 |---|---|---|---|
-| POST | `/events/:id/chat` | Public | `{ message }` returns `{ reply }`. 5s timeout, rate limited, gives a fallback on failure |
+| POST | `/events/:id/chat` | Public | `{ message }` (500 characters at most) returns `{ reply, answered }`. `answered` is false when the event information has no answer. 5s timeout, 10 questions per minute, `CHAT_UNAVAILABLE` on failure |
 
 ## Volunteers (Member C)
 
@@ -97,7 +97,10 @@
 | `NOT_FOUND` | 404 | The resource does not exist |
 | `EMAIL_TAKEN`, `PHONE_TAKEN` | 409 | The email or phone is already used |
 | `ALREADY_REGISTERED` | 409 | The user is already registered for this event |
-| `SESSION_FULL` | 409 | No seats left |
+| `REGISTRATION_CLOSED` | 409 | The deadline has passed, the event is closed or it is over |
+| `REGISTRATION_CANCELLED` | 409 | The registration was cancelled |
+| `SESSION_FULL` | 409 | No seats left. `details.sessionIds` lists the full sessions |
+| `SESSION_STARTED` | 409 | The session has already started |
 | `TIME_CLASH` | 409 | Two of the chosen sessions overlap |
 | `NOT_READY` | 409 | A published event needs at least one room and one session |
 | `HAS_REGISTRATIONS` | 409 | Not possible because people have registered |

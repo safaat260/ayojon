@@ -2,7 +2,8 @@ import { pool, withTransaction } from '../../db/pool.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { assertOwner, lockOwnEvent } from './events.access.js';
 
-const REGISTRATION_OPEN = `(e.status = 'published' AND e.end_date >= CURDATE()
+/** Can people register now? Uses the alias e. */
+export const REGISTRATION_OPEN = `(e.status = 'published' AND e.end_date >= CURDATE()
   AND (e.registration_deadline IS NULL OR e.registration_deadline >= NOW()))`;
 
 const PUBLIC_FIELDS = `e.id, e.title, e.description, e.venue, e.start_date, e.end_date, e.registration_deadline,
