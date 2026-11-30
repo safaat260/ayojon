@@ -11,7 +11,7 @@
     "start": "node src/server.js",
     "db:setup": "node db/setup.js",
     "db:reset": "node db/setup.js --reset",
-    "test": "node --test"
+    "test": "node --test \"test/*.test.js\""
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
