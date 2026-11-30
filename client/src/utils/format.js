@@ -20,6 +20,9 @@ export function formatDateRange(start, end) {
 /** Today in Bangladesh, as "2026-12-12". */
 export const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(new Date());
 
+/** Now in Bangladesh, as "2026-12-12 09:00:00" (can be compared with times from the API). */
+export const now = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Dhaka', dateStyle: 'short', timeStyle: 'medium' }).format(new Date());
+
 /** "2026-12-12 09:00:00" for <input type="datetime-local"> */
 export const toInputDateTime = (value) => (value ? value.slice(0, 16).replace(' ', 'T') : '');
 
@@ -36,3 +39,16 @@ export function daysBetween(start, end) {
 
 export const percent = (part, whole) => (whole > 0 ? Math.min(100, Math.round((part / whole) * 100)) : 0);
 export const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+
+/** "Nafisa Rahman" -> "NR" */
+export const initials = (name) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .map((word) => [...word][0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+
+/** For people to read. Check-in uses the secret token inside the QR code. */
+export const ticketCode = (registrationId, startDate) => `AYJ-${startDate.slice(0, 4)}-${String(registrationId).padStart(4, '0')}`;
