@@ -16,7 +16,7 @@ Ayojon ("arrangement") is a web platform for planning conferences and handling r
 - Attendee list and schedule export (CSV)
 - An event help chatbot (English and Bangla) that answers from the saved event information
 
-**Working now:** sign up, log in, organizer dashboard, events, rooms, sessions and email updates. The other pages are in development.
+**Working now:** sign up, log in, organizer dashboard, events, rooms, sessions, email updates, public event pages, registration, QR tickets and the chatbot. The volunteer pages, attendee list and export are in development.
 
 ## Tech Stack
 
@@ -59,6 +59,8 @@ cd client
 npm install
 npm run dev          # http://localhost:5173
 ```
+
+The chatbot needs a free Gemini key (`GEMINI_API_KEY` and `GEMINI_MODEL` in `server/.env`). Without it the site works and the chatbot says that it is not available.
 
 Copy `client/.env.example` to `client/.env` only if your API runs on another address.
 
