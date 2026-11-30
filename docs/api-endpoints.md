@@ -60,25 +60,25 @@
 
 | Method | Path | Role | Description |
 |---|---|---|---|
-| GET | `/events/:id/volunteers` | Organizer (owner) | Assigned volunteers |
-| POST | `/events/:id/volunteers` | Organizer (owner) | `{ email }`. The account must have the volunteer role |
-| DELETE | `/events/:id/volunteers/:userId` | Organizer (owner) | Remove a volunteer |
-| GET | `/volunteer/events` | Volunteer | My assigned events, with counters |
+| GET | `/events/:id/volunteers` | Organizer (owner) | Assigned volunteers, with their check-ins and last activity |
+| POST | `/events/:id/volunteers` | Organizer (owner) | `{ email }`. The account must have the volunteer role. Errors: `VOLUNTEER_NOT_FOUND`, `ALREADY_ASSIGNED` |
+| DELETE | `/events/:id/volunteers/:userId` | Organizer (owner) | Remove a volunteer. Access stops right away, past check-ins stay |
+| GET | `/volunteer/events` | Volunteer | My assigned events (no drafts), with counters |
 
 ## Check-in (Member C)
 
 | Method | Path | Role | Description |
 |---|---|---|---|
-| POST | `/events/:id/checkin` | Volunteer (assigned) | `{ qrToken }` returns the attendee and status. Errors: `INVALID_TICKET`, `WRONG_EVENT`, `ALREADY_CHECKED_IN`, `NOT_ASSIGNED` |
-| GET | `/events/:id/checkin/search?q=` | Volunteer (assigned) | Search attendees by name, email or phone |
-| POST | `/registrations/:id/checkin` | Volunteer (assigned) | Manual check-in |
+| POST | `/events/:id/checkin` | Volunteer (assigned) | `{ qrToken }` returns `{ ticket, stats }`. Errors: `INVALID_TICKET`, `WRONG_EVENT` (`details.event`), `ALREADY_CHECKED_IN` (`details.ticket` shows the first check-in), `NOT_ASSIGNED` |
+| GET | `/events/:id/checkin/search?q=` | Volunteer (assigned) | Search attendees by name, email, phone or ticket code (2 letters or more, 50 results). Phone numbers are partly hidden |
+| POST | `/registrations/:id/checkin` | Volunteer (assigned) | Manual check-in, same rules and errors |
 | GET | `/events/:id/checkin/stats` | Volunteer / Organizer | `{ registered, checkedIn }` |
 
 ## Reports and Export (Member C)
 
 | Method | Path | Role | Description |
 |---|---|---|---|
-| GET | `/events/:id/attendees` | Organizer (owner) | Attendee list (`?sessionId=`, `?checkedIn=`, `?q=`) |
+| GET | `/events/:id/attendees` | Organizer (owner) | Attendee list, 20 per page (`?sessionId=`, `?checkedIn=yes\|no`, `?q=`, `?page=`), with a summary |
 | GET | `/events/:id/export/attendees.csv` | Organizer (owner) | CSV download (UTF-8 with BOM) |
 | GET | `/events/:id/export/schedule.csv` | Organizer (owner) | CSV download |
 
@@ -91,6 +91,8 @@
 | `UNAUTHORIZED` | 401 | No token, or an invalid token |
 | `INVALID_LOGIN` | 401 | Wrong email or password |
 | `FORBIDDEN` | 403 | Wrong role, or not the owner |
+| `VOLUNTEER_NOT_FOUND` | 404 | No volunteer account uses this email |
+| `ALREADY_ASSIGNED` | 409 | This volunteer is already in the list |
 | `NOT_ASSIGNED` | 403 | The volunteer is not assigned to this event |
 | `NOT_FOUND` | 404 | The resource does not exist |
 | `EMAIL_TAKEN`, `PHONE_TAKEN` | 409 | The email or phone is already used |

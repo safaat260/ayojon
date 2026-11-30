@@ -22,7 +22,7 @@ Ayojon ("arrangement") is a web platform for planning conferences and handling r
 
 | Layer | Tools |
 |---|---|
-| Frontend | React (Vite), Tailwind CSS, React Router, Axios, qrcode.react, html5-qrcode |
+| Frontend | React (Vite), Tailwind CSS, React Router, Axios, qrcode.react, html5-qrcode, jsQR |
 | Backend | Node.js, Express.js, mysql2, bcryptjs, jsonwebtoken, zod, Nodemailer |
 | Database | MySQL 8 |
 | Chatbot | Google Gemini API (free tier) |
