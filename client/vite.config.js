@@ -6,5 +6,5 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: { port: 5173, strictPort: true },
   // loaded later by the scanner page: prepared at the start, so the page does not reload
-  optimizeDeps: { include: ['html5-qrcode'] },
+  optimizeDeps: { include: ['html5-qrcode', 'jsqr'] },
 });

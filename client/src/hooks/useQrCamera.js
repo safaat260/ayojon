@@ -1,6 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-const loadLibrary = () => import('html5-qrcode');
+// html5-qrcode runs the camera. It cannot read every ticket, so jsQR reads the same frames too.
+const loadLibraries = async () => {
+  const [camera, reader] = await Promise.all([import('html5-qrcode'), import('jsqr')]);
+  return { ...camera, jsQR: reader.default };
+};
+const MAX_WIDTH = 800;
+const READ_EVERY_MS = 150;
+
+/** Reads a QR code from a video frame or picture. Returns null when there is none. */
+function readQr(jsQR, source, width, height, canvas) {
+  if (!width || !height) return null;
+  const scale = Math.min(1, MAX_WIDTH / width);
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  context.drawImage(source, 0, 0, canvas.width, canvas.height);
+  const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+  return jsQR(data, canvas.width, canvas.height, { inversionAttempts: 'dontInvert' })?.data || null;
+}
 
 function cameraError(error) {
   const text = String(error?.name || error);
@@ -29,6 +47,7 @@ export function useQrCamera(elementId, onCode) {
 
   useEffect(() => {
     let active = true;
+    let timer = null;
     const last = { text: null, seen: 0 };
 
     const onScan = (text) => {
@@ -45,12 +64,18 @@ export function useQrCamera(elementId, onCode) {
       setStatus('starting');
       setTorch(null);
       try {
-        const { Html5Qrcode, Html5QrcodeSupportedFormats } = await loadLibrary();
+        const { Html5Qrcode, Html5QrcodeSupportedFormats, jsQR } = await loadLibraries();
         if (!active) return;
         const instance = new Html5Qrcode(elementId, { formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE], verbose: false });
         await instance.start(cameraId || { facingMode: 'environment' }, { fps: 10, aspectRatio: 4 / 3, disableFlip: false }, onScan, () => {});
         scanner.current = instance;
         if (!active) return;
+        const canvas = document.createElement('canvas');
+        timer = setInterval(() => {
+          const video = document.querySelector(`#${elementId} video`);
+          const text = video && readQr(jsQR, video, video.videoWidth, video.videoHeight, canvas);
+          if (text) onScan(text);
+        }, READ_EVERY_MS);
         setStatus('on');
         setCameras(await Html5Qrcode.getCameras().catch(() => []));
         if (instance.getRunningTrackCameraCapabilities().torchFeature().isSupported()) setTorch(false);
@@ -77,6 +102,7 @@ export function useQrCamera(elementId, onCode) {
     queue.current = queue.current.then(start);
     return () => {
       active = false;
+      clearInterval(timer);
       queue.current = queue.current.then(stop);
     };
   }, [elementId, cameraId, attempt]);
@@ -108,7 +134,14 @@ export function useQrCamera(elementId, onCode) {
 
 /** Reads a QR code from a picture. Returns null when there is none. */
 export async function readQrFromFile(file, elementId) {
-  const { Html5Qrcode } = await loadLibrary();
+  const { Html5Qrcode, jsQR } = await loadLibraries();
+  try {
+    const picture = await createImageBitmap(file);
+    const text = readQr(jsQR, picture, picture.width, picture.height, document.createElement('canvas'));
+    if (text) return text;
+  } catch {
+    return null; // not a picture
+  }
   const reader = new Html5Qrcode(elementId, false);
   try {
     return await reader.scanFile(file, false);
