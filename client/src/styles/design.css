@@ -610,6 +610,13 @@
   .vf-line { position: absolute; left: 8%; right: 8%; top: 52%; height: 3px; background: #4ADE80; box-shadow: 0 0 16px 4px rgba(74, 222, 128, .6); border-radius: 3px; }
   .vf-hint { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); color: #fff; background: rgba(0,0,0,.5); padding: 8px 14px; border-radius: 999px; font-size: 13px; display: flex; gap: 8px; align-items: center; white-space: nowrap; }
   .scan-controls { display: flex; gap: 8px; padding: 12px 16px; align-items: center; flex-wrap: wrap; }
+  /* the library sets its own position on the camera element */
+  .vf-camera { position: absolute !important; inset: 0; }
+  .vf-camera video { width: 100% !important; height: 100% !important; object-fit: cover; }
+  .vf-message { position: relative; color: #fff; text-align: center; padding: 24px; display: flex; flex-direction: column; gap: 10px; align-items: center; font-size: 14px; }
+  .vf-message .btn { color: var(--text); }
+  .vf-frame { pointer-events: none; }
+  .scan-controls label.btn { cursor: pointer; }
   .result { border-radius: 16px; border: 2px solid; background: var(--surface); padding: 18px; display: flex; flex-direction: column; gap: 16px; box-shadow: var(--shadow); }
   .result.ok { border-color: #86EFAC; }
   .result.warn { border-color: #FCD34D; }
