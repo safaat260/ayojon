@@ -1,9 +1,10 @@
 import { z } from 'zod';
 
-/** "+880 1712-345678", "8801712345678" and "01712345678" all become "01712345678". */
+/** "+880 1712-345678", "+880 01712-345678", "8801712345678" and "01712345678" all become "01712345678". */
 export function normalizePhone(value) {
   const digits = String(value).replace(/\D/g, '');
-  if (digits.startsWith('880')) return `0${digits.slice(3)}`;
+  const local = digits.replace(/^(?:0*880)+0*/, '');
+  if (local !== digits) return `0${local}`;
   if (digits.length === 10 && digits.startsWith('1')) return `0${digits}`;
   return digits;
 }
