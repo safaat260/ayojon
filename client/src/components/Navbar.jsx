@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { ROLE_HOME, useAuth } from '../context/AuthContext.jsx';
+import { initials } from '../utils/format.js';
 import Icon from './Icon.jsx';
 import Logo from './Logo.jsx';
 
@@ -16,15 +17,6 @@ const LINKS = {
   ],
   volunteer: [{ to: '/volunteer', label: 'My Events', icon: 'cal' }],
 };
-
-const initials = (name) =>
-  name
-    .trim()
-    .split(/\s+/)
-    .map((word) => [...word][0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
 
 export default function Navbar() {
   const { user, loading, logout } = useAuth();

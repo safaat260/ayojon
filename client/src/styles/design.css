@@ -285,7 +285,7 @@
   /* =========================================================
      Icons
      ========================================================= */
-  svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; vertical-align: -3px; }
+  svg.i { display: inline-block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; vertical-align: -3px; }
   svg.i.sm { width: 15px; height: 15px; vertical-align: -2px; }
   svg.i.lg { width: 24px; height: 24px; }
   .nav a { display: inline-flex; align-items: center; gap: 7px; }
@@ -737,4 +737,12 @@
   /* links that only exist inside the mobile menu */
   .nav a.only-mobile { display: none; }
   @media (max-width: 640px) { .nav a.only-mobile { display: inline-flex; } }
+
+  /* filters that are buttons */
+  .seg button { padding: 6px 12px; border-radius: 8px; color: var(--text-2); font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+  .seg button b { font-weight: 600; color: var(--muted); margin-left: 4px; }
+  .seg button.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(15,23,42,.1); }
+  .checklist .todo { color: var(--muted); }
+  .checklist .todo svg { background: #CBD5E1; }
+  .textarea.is-error, .select.is-error { border-color: var(--danger); }
 }

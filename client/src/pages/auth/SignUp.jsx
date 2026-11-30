@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { readError } from '../../api/http.js';
 import Icon from '../../components/Icon.jsx';
+import { FieldError } from '../../components/ui.jsx';
 import { ROLE_HOME, useAuth } from '../../context/AuthContext.jsx';
 import AuthLayout from './AuthLayout.jsx';
 import PasswordInput from './PasswordInput.jsx';
@@ -23,16 +24,6 @@ const STRENGTH = ['Too short', 'Weak', 'Fair', 'Good', 'Strong'];
 function strengthOf(password) {
   if (password.length < 8) return 0;
   return 1 + [/\d/, /[A-Z]/, /[^A-Za-z0-9]/].filter((rule) => rule.test(password)).length;
-}
-
-function FieldError({ children }) {
-  if (!children) return null;
-  return (
-    <span className="err" role="alert">
-      <Icon name="alert" className="sm" />
-      <span>{children}</span>
-    </span>
-  );
 }
 
 export default function SignUp() {

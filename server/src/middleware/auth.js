@@ -3,8 +3,7 @@ import { env } from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
 import { findUserById } from '../modules/auth/auth.service.js';
 
-/** Puts the logged-in user on req.user, or answers 401. */
-export async function requireAuth(req, res, next) {
+async function userFromHeader(req) {
   const [scheme, token] = (req.headers.authorization || '').split(' ');
   if (scheme !== 'Bearer' || !token) {
     throw new ApiError(401, 'UNAUTHORIZED', 'Please log in first.');
@@ -17,7 +16,23 @@ export async function requireAuth(req, res, next) {
   }
   const user = await findUserById(payload.sub);
   if (!user) throw new ApiError(401, 'UNAUTHORIZED', 'This account no longer exists.');
-  req.user = user;
+  return user;
+}
+
+/** Puts the logged-in user on req.user, or answers 401. */
+export async function requireAuth(req, res, next) {
+  req.user = await userFromHeader(req);
+  next();
+}
+
+/** For public pages: sets req.user when somebody is logged in, otherwise continues as a guest. */
+export async function optionalAuth(req, res, next) {
+  try {
+    req.user = await userFromHeader(req);
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error;
+    req.user = null;
+  }
   next();
 }
 

@@ -20,19 +20,19 @@ const USERS = [
   ['Imtiaz Kabir', 'attendee10@example.com', '01700000013', 'attendee'],
 ];
 
-// title, speaker, room, start, end, seat limit
+// title, speaker, room, start, end, seat limit (times are "day of the event" + time)
 const SESSIONS = [
-  ['Opening Keynote: The Future of AI in Bangladesh', 'Dr. Nusrat Jahan', 'Main Hall', '2026-12-12 09:00', '2026-12-12 09:45', 300],
-  ['Building Scalable Web Apps with Node.js', 'Mahmudul Karim', 'Room 101', '2026-12-12 10:00', '2026-12-12 11:00', 60],
-  ['UX Research on a Budget', 'Farzana Akter', 'Lab 3', '2026-12-12 10:00', '2026-12-12 11:00', 40],
-  ['Cloud Security Basics', 'Imran Chowdhury', 'Room 101', '2026-12-12 11:15', '2026-12-12 12:15', 60],
+  ['Opening Keynote: The Future of AI in Bangladesh', 'Dr. Nusrat Jahan', 'Main Hall', '1 09:00', '1 09:45', 300],
+  ['Building Scalable Web Apps with Node.js', 'Mahmudul Karim', 'Room 101', '1 10:00', '1 11:00', 60],
+  ['UX Research on a Budget', 'Farzana Akter', 'Lab 3', '1 10:00', '1 11:00', 40],
+  ['Cloud Security Basics', 'Imran Chowdhury', 'Room 101', '1 11:15', '1 12:15', 60],
   // small on purpose: four attendees pick it, so it is already full
-  ['Workshop: Hands-on with React', 'Sadia Islam', 'Lab 3', '2026-12-12 14:00', '2026-12-12 15:30', 4],
-  ['Panel: Careers in Software', 'Industry panel', 'Main Hall', '2026-12-12 15:45', '2026-12-12 16:30', 300],
-  ['Data Science for Social Good', 'Dr. Kamrul Hasan', 'Main Hall', '2026-12-13 09:30', '2026-12-13 10:30', 300],
-  ['Workshop: Git & GitHub for Teams', 'Rafiq Ahmed', 'Lab 3', '2026-12-13 11:00', '2026-12-13 12:30', 40],
-  ['Mobile-first Design', 'Tasnim Sultana', 'Room 101', '2026-12-13 14:00', '2026-12-13 15:00', 60],
-  ['Closing & Awards', 'Organizing Committee', 'Main Hall', '2026-12-13 15:30', '2026-12-13 16:00', 300],
+  ['Workshop: Hands-on with React', 'Sadia Islam', 'Lab 3', '1 14:00', '1 15:30', 4],
+  ['Panel: Careers in Software', 'Industry panel', 'Main Hall', '1 15:45', '1 16:30', 300],
+  ['Data Science for Social Good', 'Dr. Kamrul Hasan', 'Main Hall', '2 09:30', '2 10:30', 300],
+  ['Workshop: Git & GitHub for Teams', 'Rafiq Ahmed', 'Lab 3', '2 11:00', '2 12:30', 40],
+  ['Mobile-first Design', 'Tasnim Sultana', 'Room 101', '2 14:00', '2 15:00', 60],
+  ['Closing & Awards', 'Organizing Committee', 'Main Hall', '2 15:30', '2 16:00', 300],
 ];
 
 // attendee number -> session numbers (both start at 1, no clashes)
@@ -47,7 +47,18 @@ const PICKS = {
   8: [1, 2, 4, 6, 7, 10],
 };
 
-export async function seed(connection) {
+/** "2026-12-12" + 2 days -> "2026-12-14" */
+function addDays(date, days) {
+  const result = new Date(`${date}T00:00:00Z`);
+  result.setUTCDate(result.getUTCDate() + days);
+  return result.toISOString().slice(0, 10);
+}
+
+const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(new Date());
+
+/** The demo conference starts one week from today, so it never looks out of date. */
+export async function seed(connection, startDate = addDays(today(), 7)) {
+  const at = (value) => `${addDays(startDate, Number(value[0]) - 1)}${value.slice(1)}:00`;
   const insert = async (sql, values) => (await connection.execute(sql, values))[0].insertId;
   await connection.beginTransaction();
   try {
@@ -67,9 +78,9 @@ export async function seed(connection) {
       'Smart Computing Conference 2026',
       'A two-day conference on AI, web development, cloud security and design, with keynotes, hands-on workshops and a career panel.',
       'Daffodil Smart City, Ashulia, Dhaka',
-      '2026-12-12',
-      '2026-12-13',
-      '2026-12-10 23:59:00',
+      startDate,
+      addDays(startDate, 1),
+      `${addDays(startDate, -1)} 23:59:00`,
       'conference@example.com',
       'Free parking at Gate 2. Lunch is served at 1:00 PM in the ground floor cafeteria. Please bring your QR ticket. Dress code: smart casual.',
       'published',
@@ -79,9 +90,9 @@ export async function seed(connection) {
       'Dhaka Startup Meetup',
       'An evening for founders, developers and investors.',
       'Banani, Dhaka',
-      '2027-01-10',
-      '2027-01-10',
-      '2027-01-08 23:59:00',
+      addDays(startDate, 30),
+      addDays(startDate, 30),
+      `${addDays(startDate, 28)} 23:59:00`,
       'meetup@example.com',
       null,
       'draft',
@@ -98,7 +109,7 @@ export async function seed(connection) {
       sessionIds.push(
         await insert(
           'INSERT INTO sessions (event_id, room_id, title, speaker, start_time, end_time, seat_limit) VALUES (?, ?, ?, ?, ?, ?, ?)',
-          [conference, roomIds[room], title, speaker, start, end, seats],
+          [conference, roomIds[room], title, speaker, at(start), at(end), seats],
         ),
       );
     }

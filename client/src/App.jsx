@@ -7,7 +7,7 @@ import Login from './pages/auth/Login.jsx';
 import SignUp from './pages/auth/SignUp.jsx';
 import NotFound from './pages/NotFound.jsx';
 import AttendeeList from './pages/organizer/AttendeeList.jsx';
-import EventForm from './pages/organizer/EventForm.jsx';
+import EventForm, { NewEvent } from './pages/organizer/EventForm.jsx';
 import OrganizerDashboard from './pages/organizer/OrganizerDashboard.jsx';
 import SessionManager from './pages/organizer/SessionManager.jsx';
 import VolunteerManagement from './pages/organizer/VolunteerManagement.jsx';
@@ -36,7 +36,7 @@ export default function App() {
 
         <Route element={<ProtectedRoute role="organizer" />}>
           <Route path="organizer" element={<OrganizerDashboard />} />
-          <Route path="organizer/events/new" element={<EventForm />} />
+          <Route path="organizer/events/new" element={<NewEvent />} />
           <Route path="organizer/events/:id" element={<EventTabsLayout />}>
             <Route path="edit" element={<EventForm />} />
             <Route path="sessions" element={<SessionManager />} />
