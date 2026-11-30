@@ -61,6 +61,7 @@ export async function startApi(name) {
 
   const { app } = await import('../src/app.js');
   const { pool } = await import('../src/db/pool.js');
+  const { registerUser } = await import('../src/modules/auth/auth.service.js');
   const { closeMailer } = await import('../src/modules/notifications/mailer.js');
   const server = await new Promise((resolve) => {
     const s = app.listen(0, '127.0.0.1', () => resolve(s));
@@ -81,10 +82,8 @@ export async function startApi(name) {
 
   const login = async (email) => (await call('POST', '/auth/login', { body: { email, password: DEMO_PASSWORD } })).data.token;
 
-  async function signUp(email, role, phone) {
-    const body = { name: 'Test Person', email, phone, password: DEMO_PASSWORD, role };
-    return (await call('POST', '/auth/register', { body })).data;
-  }
+  /** Without the API, because tests create more accounts than the rate limit allows. */
+  const signUp = (email, role, phone) => registerUser({ name: 'Test Person', email, phone, password: DEMO_PASSWORD, role });
 
   /** Waits until this many emails have arrived, then returns and clears them. */
   async function takeEmails(count) {
