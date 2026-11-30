@@ -1,0 +1,108 @@
+# API Endpoints
+
+- Base URL: `/api`
+- Authentication: send the JWT in the `Authorization: Bearer <token>` header.
+- Every error response uses the same shape:
+
+```json
+{ "error": { "code": "SESSION_FULL", "message": "This session is full." } }
+```
+
+## Auth (Member A)
+
+| Method | Path | Role | Description |
+|---|---|---|---|
+| POST | `/auth/register` | Public | Create an account `{ name, email, phone, password, role }` |
+| POST | `/auth/login` | Public | Returns `{ token, user }` |
+| GET | `/auth/me` | Any | Current user |
+
+## Events and Rooms (Member A)
+
+| Method | Path | Role | Description |
+|---|---|---|---|
+| GET | `/events` | Public | Published events (`?q=` search) |
+| GET | `/events/:id` | Public | Event with rooms and sessions, including seats left |
+| GET | `/organizer/events` | Organizer | My events, with registration and check-in counts |
+| POST | `/events` | Organizer | Create an event (draft) |
+| PUT | `/events/:id` | Organizer (owner) | Update an event |
+| PATCH | `/events/:id/status` | Organizer (owner) | `{ status: 'published' \| 'closed' \| 'draft' }` |
+| DELETE | `/events/:id` | Organizer (owner) | Delete an event (only if it has no registrations) |
+| POST | `/events/:id/rooms` | Organizer (owner) | Add a room |
+| PUT | `/rooms/:id` | Organizer (owner) | Edit a room |
+| DELETE | `/rooms/:id` | Organizer (owner) | Delete a room (only if it has no sessions) |
+
+## Sessions (Member A)
+
+| Method | Path | Role | Description |
+|---|---|---|---|
+| POST | `/events/:id/sessions` | Organizer (owner) | Add a session. Checks `INVALID_TIME` and `ROOM_CLASH` |
+| PUT | `/sessions/:id` | Organizer (owner) | Edit a session. Also checks `SEAT_LIMIT_TOO_LOW`. **Emails affected attendees** |
+| DELETE | `/sessions/:id` | Organizer (owner) | Delete a session. **Emails affected attendees** |
+
+## Registrations and Tickets (Member B)
+
+| Method | Path | Role | Description |
+|---|---|---|---|
+| POST | `/events/:id/register` | Attendee | `{ sessionIds: [] }`. Checks `ALREADY_REGISTERED`, `SESSION_FULL` and `TIME_CLASH` |
+| GET | `/me/registrations` | Attendee | My registrations |
+| GET | `/registrations/:id` | Attendee (owner) | Ticket details, including `qr_token` |
+| PUT | `/registrations/:id/sessions` | Attendee (owner) | Change the selected sessions (same checks as register) |
+| DELETE | `/registrations/:id` | Attendee (owner) | Cancel a registration (sets status to `cancelled`) |
+
+## Chatbot (Member B)
+
+| Method | Path | Role | Description |
+|---|---|---|---|
+| POST | `/events/:id/chat` | Public | `{ message }` returns `{ reply }`. 5s timeout, rate limited, gives a fallback on failure |
+
+## Volunteers (Member C)
+
+| Method | Path | Role | Description |
+|---|---|---|---|
+| GET | `/events/:id/volunteers` | Organizer (owner) | Assigned volunteers |
+| POST | `/events/:id/volunteers` | Organizer (owner) | `{ email }`. The account must have the volunteer role |
+| DELETE | `/events/:id/volunteers/:userId` | Organizer (owner) | Remove a volunteer |
+| GET | `/volunteer/events` | Volunteer | My assigned events, with counters |
+
+## Check-in (Member C)
+
+| Method | Path | Role | Description |
+|---|---|---|---|
+| POST | `/events/:id/checkin` | Volunteer (assigned) | `{ qrToken }` returns the attendee and status. Errors: `INVALID_TICKET`, `WRONG_EVENT`, `ALREADY_CHECKED_IN`, `NOT_ASSIGNED` |
+| GET | `/events/:id/checkin/search?q=` | Volunteer (assigned) | Search attendees by name, email or phone |
+| POST | `/registrations/:id/checkin` | Volunteer (assigned) | Manual check-in |
+| GET | `/events/:id/checkin/stats` | Volunteer / Organizer | `{ registered, checkedIn }` |
+
+## Reports and Export (Member C)
+
+| Method | Path | Role | Description |
+|---|---|---|---|
+| GET | `/events/:id/attendees` | Organizer (owner) | Attendee list (`?sessionId=`, `?checkedIn=`, `?q=`) |
+| GET | `/events/:id/export/attendees.csv` | Organizer (owner) | CSV download (UTF-8 with BOM) |
+| GET | `/events/:id/export/schedule.csv` | Organizer (owner) | CSV download |
+
+## Error Codes
+
+| Code | HTTP | Meaning |
+|---|---|---|
+| `VALIDATION_ERROR` | 400 | Bad or missing fields |
+| `INVALID_TIME` | 400 | The session ends before it starts, or falls outside the event dates |
+| `UNAUTHORIZED` | 401 | No token, or an invalid token |
+| `INVALID_LOGIN` | 401 | Wrong email or password |
+| `FORBIDDEN` | 403 | Wrong role, or not the owner |
+| `NOT_ASSIGNED` | 403 | The volunteer is not assigned to this event |
+| `NOT_FOUND` | 404 | The resource does not exist |
+| `EMAIL_TAKEN`, `PHONE_TAKEN` | 409 | The email or phone is already used |
+| `ALREADY_REGISTERED` | 409 | The user is already registered for this event |
+| `SESSION_FULL` | 409 | No seats left |
+| `TIME_CLASH` | 409 | Two of the chosen sessions overlap |
+| `ROOM_CLASH` | 409 | The room is already used at that time |
+| `SEAT_LIMIT_TOO_LOW` | 409 | The new limit is below the current registrations |
+| `ALREADY_CHECKED_IN` | 409 | The ticket has already been used |
+| `INVALID_TICKET`, `WRONG_EVENT` | 404 / 409 | The QR code is unknown, or belongs to another event |
+| `TOO_MANY_REQUESTS` | 429 | Too many attempts in a short time |
+| `CHAT_UNAVAILABLE` | 503 | The chatbot failed or timed out |
+
+## Environment Variables
+
+See `server/.env.example` and `client/.env.example`.

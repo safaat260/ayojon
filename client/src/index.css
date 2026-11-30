@@ -1,0 +1,17 @@
+@import 'tailwindcss';
+@import './styles/design.css';
+
+/* the same colours as Tailwind utilities: bg-primary, text-muted, border-line ... */
+@theme inline {
+  --font-sans: var(--font);
+  --color-primary: var(--primary);
+  --color-primary-dark: var(--primary-600);
+  --color-primary-soft: var(--primary-50);
+  --color-page: var(--bg);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+}
