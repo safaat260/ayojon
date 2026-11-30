@@ -102,5 +102,5 @@ export async function startApi(name) {
     mail.server.close();
   }
 
-  return { call, login, signUp, db, takeEmails, stop };
+  return { base, call, login, signUp, db, takeEmails, stop };
 }
