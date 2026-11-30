@@ -20,6 +20,9 @@ export function formatDateRange(start, end) {
 /** Today in Bangladesh, as "2026-12-12". */
 export const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(new Date());
 
+/** Now in Bangladesh, as "2026-12-12 09:00:00" (can be compared with times from the API). */
+export const now = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Dhaka', dateStyle: 'short', timeStyle: 'medium' }).format(new Date());
+
 /** "2026-12-12 09:00:00" for <input type="datetime-local"> */
 export const toInputDateTime = (value) => (value ? value.slice(0, 16).replace(' ', 'T') : '');
 
