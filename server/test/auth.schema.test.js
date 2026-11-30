@@ -12,7 +12,7 @@ const valid = {
 const errorsFor = (changes) => registerSchema.safeParse({ ...valid, ...changes }).error?.issues.map((i) => i.path[0]) ?? [];
 
 test('phone numbers are saved in one format', () => {
-  for (const phone of ['+880 1712-345678', '8801712345678', '01712345678', '1712345678']) {
+  for (const phone of ['+880 1712-345678', '+880 01712-345678', '+880+8801712345678', '008801712345678', '8801712345678', '01712345678', '1712345678']) {
     assert.equal(normalizePhone(phone), '01712345678');
   }
 });
