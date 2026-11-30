@@ -21,9 +21,10 @@
 | Method | Path | Role | Description |
 |---|---|---|---|
 | GET | `/events` | Public | Published events (`?q=` search) |
-| GET | `/events/:id` | Public | Event with rooms and sessions, including seats left |
+| GET | `/events/:id` | Public | Event with rooms and sessions, including `taken` and `seats_left`. Drafts and `extra_info` are only for the owner |
 | GET | `/organizer/events` | Organizer | My events, with registration and check-in counts |
-| POST | `/events` | Organizer | Create an event (draft) |
+| GET | `/organizer/events/:id/stats` | Organizer (owner) | Seats and arrivals per session, and recent activity |
+| POST | `/events` | Organizer | Create an event (draft). `rooms: [{ name, capacity }]` is optional |
 | PUT | `/events/:id` | Organizer (owner) | Update an event |
 | PATCH | `/events/:id/status` | Organizer (owner) | `{ status: 'published' \| 'closed' \| 'draft' }` |
 | DELETE | `/events/:id` | Organizer (owner) | Delete an event (only if it has no registrations) |
@@ -36,7 +37,7 @@
 | Method | Path | Role | Description |
 |---|---|---|---|
 | POST | `/events/:id/sessions` | Organizer (owner) | Add a session. Checks `INVALID_TIME` and `ROOM_CLASH` |
-| PUT | `/sessions/:id` | Organizer (owner) | Edit a session. Also checks `SEAT_LIMIT_TOO_LOW`. **Emails affected attendees** |
+| PUT | `/sessions/:id` | Organizer (owner) | Edit a session. Also checks `SEAT_LIMIT_TOO_LOW`. **Emails affected attendees** and returns `notified` and `clashing` |
 | DELETE | `/sessions/:id` | Organizer (owner) | Delete a session. **Emails affected attendees** |
 
 ## Registrations and Tickets (Member B)
@@ -96,6 +97,9 @@
 | `ALREADY_REGISTERED` | 409 | The user is already registered for this event |
 | `SESSION_FULL` | 409 | No seats left |
 | `TIME_CLASH` | 409 | Two of the chosen sessions overlap |
+| `NOT_READY` | 409 | A published event needs at least one room and one session |
+| `HAS_REGISTRATIONS` | 409 | Not possible because people have registered |
+| `ROOM_IN_USE` | 409 | The room has sessions |
 | `ROOM_CLASH` | 409 | The room is already used at that time |
 | `SEAT_LIMIT_TOO_LOW` | 409 | The new limit is below the current registrations |
 | `ALREADY_CHECKED_IN` | 409 | The ticket has already been used |

@@ -16,7 +16,7 @@ Ayojon ("arrangement") is a web platform for planning conferences and handling r
 - Attendee list and schedule export (CSV)
 - An event help chatbot (English and Bangla) that answers from the saved event information
 
-**Working now:** sign up, log in, role-based pages, database with demo data. The other pages are in development.
+**Working now:** sign up, log in, organizer dashboard, events, rooms, sessions and email updates. The other pages are in development.
 
 ## Tech Stack
 
@@ -75,7 +75,7 @@ Copy `client/.env.example` to `client/.env` only if your API runs on another add
 | Where | Command | What it does |
 |---|---|---|
 | `server` | `npm run dev` | Start the API and restart on changes |
-| `server` | `npm test` | Run the tests |
+| `server` | `npm test` | Run the tests in separate `ayojon_test_...` databases (the MySQL user must be allowed to create them) |
 | `server` | `npm run db:setup` | Create the database if it is missing |
 | `server` | `npm run db:reset` | Delete all local data and start again with demo data |
 | `client` | `npm run dev` | Start the website |
