@@ -7,10 +7,7 @@ import Icon from '../../components/Icon.jsx';
 import { Alert, Empty, Loading, LoadError, Modal } from '../../components/ui.jsx';
 import { useAutoReload } from '../../hooks/useAutoReload.js';
 import { useFetch } from '../../hooks/useFetch.js';
-import { dayNumber, formatDate, formatDateRange, formatDateTime, formatDay, formatTime, monthName, plural } from '../../utils/format.js';
-
-/** Shown to people only. Check-in uses the secret token inside the QR code. */
-const ticketCode = (ticket) => `AYJ-${ticket.start_date.slice(0, 4)}-${String(ticket.id).padStart(4, '0')}`;
+import { dayNumber, formatDate, formatDateRange, formatDateTime, formatDay, formatTime, monthName, plural, ticketCode } from '../../utils/format.js';
 
 function statusOf(registration) {
   if (registration.status === 'cancelled') return ['grey', 'Cancelled'];
@@ -41,12 +38,12 @@ function downloadQr(qrCanvas, ticket) {
   };
   write(ticket.title, 710, '700 32px', '#0F172A');
   write(ticket.attendee.name, 756, '600 28px', '#334155');
-  write(`${formatDateRange(ticket.start_date, ticket.end_date)} · ${ticketCode(ticket)}`, 802, '400 24px', '#64748B');
+  write(`${formatDateRange(ticket.start_date, ticket.end_date)} · ${ticketCode(ticket.id, ticket.start_date)}`, 802, '400 24px', '#64748B');
   image.toBlob((blob) => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `ticket-${ticketCode(ticket)}.png`;
+    link.download = `ticket-${ticketCode(ticket.id, ticket.start_date)}.png`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }, 'image/png');
@@ -104,7 +101,7 @@ function Ticket({ ticket, onCancel }) {
     <section className="ticket">
       <div className="ticket-top">
         <div>
-          <div className="xs opacity-80">E-TICKET · {ticketCode(ticket)}</div>
+          <div className="xs opacity-80">E-TICKET · {ticketCode(ticket.id, ticket.start_date)}</div>
           <h2>{ticket.title}</h2>
           <div className="meta on-dark small mt-2">
             <span>
@@ -125,7 +122,7 @@ function Ticket({ ticket, onCancel }) {
           {ticket.qr_token ? (
             <>
               <div className="qr-box big">
-                <QRCodeSVG value={ticket.qr_token} className="qr" title={`QR code of ticket ${ticketCode(ticket)}`} />
+                <QRCodeSVG value={ticket.qr_token} className="qr" title={`QR code of ticket ${ticketCode(ticket.id, ticket.start_date)}`} />
               </div>
               <p className="xs muted center mt-2">Turn your screen brightness up when scanning</p>
               <QRCodeCanvas value={ticket.qr_token} size={640} marginSize={4} ref={qrCanvas} className="hidden" />
@@ -148,7 +145,7 @@ function Ticket({ ticket, onCancel }) {
             </div>
             <div>
               <span>Ticket code</span>
-              <b className="mono">{ticketCode(ticket)}</b>
+              <b className="mono">{ticketCode(ticket.id, ticket.start_date)}</b>
             </div>
             <div>
               <span>Registered on</span>
