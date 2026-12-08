@@ -72,7 +72,11 @@ async function askGemini(instructions, question) {
     }),
     signal: AbortSignal.timeout(TIMEOUT_MS), // also covers reading the answer
   });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  if (!response.ok) {
+    // Google's own reason (for example a wrong key or an unsupported region) goes into the server log.
+    const reason = await response.json().then((body) => body.error?.message, () => '');
+    throw new Error(`HTTP ${response.status}${reason ? `: ${reason}` : ''}`);
+  }
 
   const data = await response.json();
   const candidate = data.candidates?.[0];
